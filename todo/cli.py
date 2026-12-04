@@ -6,7 +6,13 @@ import argparse
 import sys
 
 from todo import __version__
-from todo.storage import DEFAULT_FILE, TaskStore
+from todo.storage import DEFAULT_FILE, PRIORITIES, Task, TaskStore
+
+PRIORITY_MARKS = {"high": "!", "normal": " ", "low": "-"}
+
+
+def format_task(t: Task) -> str:
+    return f"{t.id:>3}. [{'x' if t.done else ' '}] {PRIORITY_MARKS[t.priority]} {t.text}"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -17,8 +23,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("add", help="add a new task")
     p.add_argument("text", nargs="+", help="task description")
+    p.add_argument("-p", "--priority", choices=PRIORITIES, default="normal", help="task priority")
 
     p = sub.add_parser("list", help="list tasks")
+    p.add_argument("--sort", choices=["id", "priority"], default="id", help="sort order (default: id)")
     group = p.add_mutually_exclusive_group()
     group.add_argument("--all", action="store_true", help="show all tasks (default)")
     group.add_argument("--pending", action="store_true", help="show only unfinished tasks")
@@ -46,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.command == "add":
-            task = store.add(" ".join(args.text))
+            task = store.add(" ".join(args.text), args.priority)
             print(f"Added task {task.id}: {task.text}")
 
         elif args.command == "list":
@@ -55,10 +63,12 @@ def main(argv: list[str] | None = None) -> int:
                 tasks = [t for t in tasks if not t.done]
             elif args.completed:
                 tasks = [t for t in tasks if t.done]
+            if args.sort == "priority":
+                tasks = sorted(tasks, key=lambda t: PRIORITIES.index(t.priority))
             if not tasks:
                 print("No tasks.")
             for t in tasks:
-                print(f"{t.id:>3}. [{'x' if t.done else ' '}] {t.text}")
+                print(format_task(t))
 
         elif args.command == "done":
             task = store.set_done(args.id, True)

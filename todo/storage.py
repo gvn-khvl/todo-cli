@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 DEFAULT_FILE = Path.home() / ".todo.json"
+PRIORITIES = ("high", "normal", "low")
 
 
 @dataclass
@@ -16,6 +17,7 @@ class Task:
     text: str
     done: bool = False
     created: str = field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
+    priority: str = "normal"
 
 
 class TaskStore:
@@ -46,11 +48,13 @@ class TaskStore:
                 return task
         raise KeyError(f"No task with id {task_id}")
 
-    def add(self, text: str) -> Task:
+    def add(self, text: str, priority: str = "normal") -> Task:
         text = text.strip()
         if not text:
             raise ValueError("Task text cannot be empty")
-        task = Task(id=self._next_id(), text=text)
+        if priority not in PRIORITIES:
+            raise ValueError(f"Priority must be one of: {', '.join(PRIORITIES)}")
+        task = Task(id=self._next_id(), text=text, priority=priority)
         self.tasks.append(task)
         self.save()
         return task

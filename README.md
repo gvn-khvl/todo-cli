@@ -9,7 +9,9 @@ Run it straight from the project folder:
 ```bash
 python -m todo add Buy milk
 python -m todo add Walk the dog
+python -m todo add -p high Pay rent   # priority: high, normal (default) or low
 python -m todo list
+python -m todo list --sort priority
 python -m todo done 1
 python -m todo list --pending
 python -m todo edit 2 Walk the dog to the park
@@ -21,9 +23,12 @@ python -m todo clear        # remove all finished tasks
 Example output:
 
 ```
-  1. [x] Buy milk
-  2. [ ] Walk the dog
+  1. [x]   Buy milk
+  2. [ ]   Walk the dog
+  3. [ ] ! Pay rent
 ```
+
+`!` marks high priority and `-` marks low priority.
 
 Tasks are saved to `~/.todo.json` by default. To use a different file, pass `--file`:
 
