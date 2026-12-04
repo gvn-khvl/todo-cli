@@ -1,5 +1,7 @@
 # todo-cli
 
+[![tests](https://github.com/gvn-khvl/todo-cli/actions/workflows/tests.yml/badge.svg)](https://github.com/gvn-khvl/todo-cli/actions/workflows/tests.yml)
+
 A simple command-line to-do app written in Python. It uses only the standard library, so there are no dependencies.
 
 ## Usage
