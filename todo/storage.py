@@ -4,11 +4,25 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 DEFAULT_FILE = Path.home() / ".todo.json"
 PRIORITIES = ("high", "normal", "low")
+
+
+def parse_due(value: str, today: date | None = None) -> str:
+    """Turn 'today', 'tomorrow' or 'YYYY-MM-DD' into an ISO date string."""
+    today = today or date.today()
+    value = value.strip().lower()
+    if value == "today":
+        return today.isoformat()
+    if value == "tomorrow":
+        return (today + timedelta(days=1)).isoformat()
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError:
+        raise ValueError(f"Invalid due date '{value}' (use YYYY-MM-DD, 'today' or 'tomorrow')") from None
 
 
 @dataclass
@@ -18,6 +32,12 @@ class Task:
     done: bool = False
     created: str = field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
     priority: str = "normal"
+    due: str | None = None  # ISO date, e.g. "2026-12-31"
+
+    def is_overdue(self, today: date | None = None) -> bool:
+        if self.done or self.due is None:
+            return False
+        return date.fromisoformat(self.due) < (today or date.today())
 
 
 class TaskStore:
@@ -48,13 +68,15 @@ class TaskStore:
                 return task
         raise KeyError(f"No task with id {task_id}")
 
-    def add(self, text: str, priority: str = "normal") -> Task:
+    def add(self, text: str, priority: str = "normal", due: str | None = None) -> Task:
         text = text.strip()
         if not text:
             raise ValueError("Task text cannot be empty")
         if priority not in PRIORITIES:
             raise ValueError(f"Priority must be one of: {', '.join(PRIORITIES)}")
-        task = Task(id=self._next_id(), text=text, priority=priority)
+        if due is not None:
+            due = parse_due(due)
+        task = Task(id=self._next_id(), text=text, priority=priority, due=due)
         self.tasks.append(task)
         self.save()
         return task

@@ -12,7 +12,12 @@ PRIORITY_MARKS = {"high": "!", "normal": " ", "low": "-"}
 
 
 def format_task(t: Task) -> str:
-    return f"{t.id:>3}. [{'x' if t.done else ' '}] {PRIORITY_MARKS[t.priority]} {t.text}"
+    line = f"{t.id:>3}. [{'x' if t.done else ' '}] {PRIORITY_MARKS[t.priority]} {t.text}"
+    if t.due:
+        line += f"  (due {t.due})"
+        if t.is_overdue():
+            line += " OVERDUE"
+    return line
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -24,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("add", help="add a new task")
     p.add_argument("text", nargs="+", help="task description")
     p.add_argument("-p", "--priority", choices=PRIORITIES, default="normal", help="task priority")
+    p.add_argument("-d", "--due", help="due date: YYYY-MM-DD, 'today' or 'tomorrow'")
 
     p = sub.add_parser("list", help="list tasks")
     p.add_argument("--sort", choices=["id", "priority"], default="id", help="sort order (default: id)")
@@ -31,6 +37,7 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument("--all", action="store_true", help="show all tasks (default)")
     group.add_argument("--pending", action="store_true", help="show only unfinished tasks")
     group.add_argument("--completed", action="store_true", help="show only finished tasks")
+    group.add_argument("--overdue", action="store_true", help="show only overdue tasks")
 
     for name, help_text in [
         ("done", "mark a task as finished"),
@@ -54,8 +61,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.command == "add":
-            task = store.add(" ".join(args.text), args.priority)
-            print(f"Added task {task.id}: {task.text}")
+            task = store.add(" ".join(args.text), args.priority, args.due)
+            print(f"Added task {task.id}: {task.text}" + (f" (due {task.due})" if task.due else ""))
 
         elif args.command == "list":
             tasks = store.tasks
@@ -63,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
                 tasks = [t for t in tasks if not t.done]
             elif args.completed:
                 tasks = [t for t in tasks if t.done]
+            elif args.overdue:
+                tasks = [t for t in tasks if t.is_overdue()]
             if args.sort == "priority":
                 tasks = sorted(tasks, key=lambda t: PRIORITIES.index(t.priority))
             if not tasks:

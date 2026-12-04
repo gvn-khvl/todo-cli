@@ -5,7 +5,9 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from todo.cli import main
-from todo.storage import TaskStore
+from datetime import date
+
+from todo.storage import Task, TaskStore, parse_due
 
 
 class TempFileTestCase(unittest.TestCase):
@@ -52,6 +54,21 @@ class TestTaskStore(TempFileTestCase):
     def test_old_files_without_priority_still_load(self):
         self.path.write_text('[{"id": 1, "text": "old", "done": false, "created": "2026-01-01T00:00:00"}]')
         self.assertEqual(TaskStore(self.path).get(1).priority, "normal")
+
+    def test_parse_due(self):
+        today = date(2026, 3, 10)
+        self.assertEqual(parse_due("today", today), "2026-03-10")
+        self.assertEqual(parse_due("Tomorrow", today), "2026-03-11")
+        self.assertEqual(parse_due("2026-12-31", today), "2026-12-31")
+        with self.assertRaises(ValueError):
+            parse_due("next week", today)
+
+    def test_is_overdue(self):
+        today = date(2026, 3, 10)
+        self.assertTrue(Task(1, "a", due="2026-03-09").is_overdue(today))
+        self.assertFalse(Task(2, "b", due="2026-03-10").is_overdue(today))
+        self.assertFalse(Task(3, "c", done=True, due="2026-03-01").is_overdue(today))
+        self.assertFalse(Task(4, "d").is_overdue(today))
 
     def test_missing_id(self):
         with self.assertRaises(KeyError):
@@ -120,6 +137,22 @@ class TestCli(TempFileTestCase):
         code, _, err = self.run_cli("edit", "1", " ")
         self.assertEqual(code, 1)
         self.assertIn("cannot be empty", err)
+
+    def test_due_dates_and_overdue_filter(self):
+        self.run_cli("add", "--due", "2000-01-01", "ancient")
+        self.run_cli("add", "-d", "2999-01-01", "future")
+        _, out, _ = self.run_cli("list")
+        self.assertIn("ancient  (due 2000-01-01) OVERDUE", out)
+        self.assertIn("future  (due 2999-01-01)", out)
+        self.assertNotIn("2999-01-01) OVERDUE", out)
+        _, out, _ = self.run_cli("list", "--overdue")
+        self.assertIn("ancient", out)
+        self.assertNotIn("future", out)
+
+    def test_bad_due_date(self):
+        code, _, err = self.run_cli("add", "--due", "someday", "x")
+        self.assertEqual(code, 1)
+        self.assertIn("Invalid due date", err)
 
     def test_empty_list(self):
         _, out, _ = self.run_cli("list")
