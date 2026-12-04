@@ -1,0 +1,48 @@
+# todo-cli
+
+A simple command-line to-do app written in Python. It uses only the standard library, so there are no dependencies.
+
+## Usage
+
+Run it straight from the project folder:
+
+```bash
+python -m todo add Buy milk
+python -m todo add Walk the dog
+python -m todo list
+python -m todo done 1
+python -m todo list --pending
+python -m todo undo 1
+python -m todo delete 2
+python -m todo clear        # remove all finished tasks
+```
+
+Example output:
+
+```
+  1. [x] Buy milk
+  2. [ ] Walk the dog
+```
+
+Tasks are saved to `~/.todo.json` by default. To use a different file, pass `--file`:
+
+```bash
+python -m todo --file work.json add Finish report
+```
+
+### Install as a command (optional)
+
+```bash
+pip install -e .
+todo list
+```
+
+## Running tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## License
+
+MIT
