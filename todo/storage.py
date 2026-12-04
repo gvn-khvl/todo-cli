@@ -55,6 +55,15 @@ class TaskStore:
         self.save()
         return task
 
+    def edit(self, task_id: int, text: str) -> Task:
+        text = text.strip()
+        if not text:
+            raise ValueError("Task text cannot be empty")
+        task = self.get(task_id)
+        task.text = text
+        self.save()
+        return task
+
     def set_done(self, task_id: int, done: bool = True) -> Task:
         task = self.get(task_id)
         task.done = done

@@ -32,6 +32,10 @@ def build_parser() -> argparse.ArgumentParser:
         p = sub.add_parser(name, help=help_text)
         p.add_argument("id", type=int, help="task id")
 
+    p = sub.add_parser("edit", help="change a task's text")
+    p.add_argument("id", type=int, help="task id")
+    p.add_argument("text", nargs="+", help="new task description")
+
     sub.add_parser("clear", help="remove all finished tasks")
     return parser
 
@@ -67,6 +71,10 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "delete":
             task = store.delete(args.id)
             print(f"Deleted task {task.id}: {task.text}")
+
+        elif args.command == "edit":
+            task = store.edit(args.id, " ".join(args.text))
+            print(f"Updated task {task.id}: {task.text}")
 
         elif args.command == "clear":
             count = store.clear_done()

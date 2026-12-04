@@ -12,6 +12,7 @@ python -m todo add Walk the dog
 python -m todo list
 python -m todo done 1
 python -m todo list --pending
+python -m todo edit 2 Walk the dog to the park
 python -m todo undo 1
 python -m todo delete 2
 python -m todo clear        # remove all finished tasks

@@ -86,6 +86,20 @@ class TestCli(TempFileTestCase):
         self.assertEqual(code, 1)
         self.assertIn("No task with id 42", err)
 
+    def test_edit(self):
+        self.run_cli("add", "Buy milk")
+        code, out, _ = self.run_cli("edit", "1", "Buy", "oat", "milk")
+        self.assertEqual(code, 0)
+        self.assertIn("Updated task 1: Buy oat milk", out)
+        _, out, _ = self.run_cli("list")
+        self.assertIn("Buy oat milk", out)
+
+    def test_edit_empty_text(self):
+        self.run_cli("add", "Buy milk")
+        code, _, err = self.run_cli("edit", "1", " ")
+        self.assertEqual(code, 1)
+        self.assertIn("cannot be empty", err)
+
     def test_empty_list(self):
         _, out, _ = self.run_cli("list")
         self.assertIn("No tasks.", out)
