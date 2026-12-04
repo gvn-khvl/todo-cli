@@ -102,6 +102,10 @@ class TaskStore:
         self.save()
         return task
 
+    def search(self, query: str) -> list[Task]:
+        query = query.lower()
+        return [t for t in self.tasks if query in t.text.lower()]
+
     def clear_done(self) -> int:
         before = len(self.tasks)
         self.tasks = [t for t in self.tasks if not t.done]

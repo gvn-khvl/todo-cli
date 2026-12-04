@@ -51,6 +51,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("id", type=int, help="task id")
     p.add_argument("text", nargs="+", help="new task description")
 
+    p = sub.add_parser("search", help="find tasks containing some text")
+    p.add_argument("query", nargs="+", help="text to look for (case-insensitive)")
+
     sub.add_parser("clear", help="remove all finished tasks")
     return parser
 
@@ -94,6 +97,13 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "edit":
             task = store.edit(args.id, " ".join(args.text))
             print(f"Updated task {task.id}: {task.text}")
+
+        elif args.command == "search":
+            matches = store.search(" ".join(args.query))
+            if not matches:
+                print("No matching tasks.")
+            for t in matches:
+                print(format_task(t))
 
         elif args.command == "clear":
             count = store.clear_done()

@@ -14,6 +14,7 @@ python -m todo add --due tomorrow Call mom   # or --due 2026-12-31
 python -m todo list
 python -m todo list --sort priority
 python -m todo list --overdue
+python -m todo search milk
 python -m todo done 1
 python -m todo list --pending
 python -m todo edit 2 Walk the dog to the park

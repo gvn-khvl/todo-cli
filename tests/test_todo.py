@@ -154,6 +154,17 @@ class TestCli(TempFileTestCase):
         self.assertEqual(code, 1)
         self.assertIn("Invalid due date", err)
 
+    def test_search(self):
+        self.run_cli("add", "Buy milk")
+        self.run_cli("add", "Buy bread")
+        self.run_cli("add", "Walk dog")
+        _, out, _ = self.run_cli("search", "BUY")
+        self.assertIn("Buy milk", out)
+        self.assertIn("Buy bread", out)
+        self.assertNotIn("Walk dog", out)
+        _, out, _ = self.run_cli("search", "pizza")
+        self.assertIn("No matching tasks.", out)
+
     def test_empty_list(self):
         _, out, _ = self.run_cli("list")
         self.assertIn("No tasks.", out)
